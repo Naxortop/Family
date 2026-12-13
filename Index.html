@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f29">
+<title>الفريجي الحمد | شجرة العائلة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root{--g:#12372e;--g2:#205342;--gold:#c9a86a;--bg:#f4f0e7;--card:#fffdf8;--ink:#26352f;--muted:#778078;--line:#e6dece;--soft:#eaf0e9;--red:#9a4038}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hero{background:radial-gradient(circle at 15% 5%,#2b604d,transparent 30%),linear-gradient(130deg,#0b2621,#194638);color:white;padding:22px 5vw 58px}
+.nav,.hero-in,.main{max-width:1150px;margin:auto}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:19px}
+.logo{width:45px;height:45px;border:1px solid #c9a86a88;border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:25px}
+.brand small{display:block;font-size:11px;color:#d9c391;font-weight:400}
+.links{display:flex;gap:5px;flex-wrap:wrap}
+.links button{background:transparent;color:#e7eee8;border:0;padding:9px 12px;border-radius:9px}
+.links button:hover{background:#ffffff20}
+.hero-in{padding-top:45px}
+.eyebrow{color:#e1c58d;font-size:13px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.4;margin:8px 0}
+.hero p{color:#d5e0d8;line-height:2;margin:0;max-width:650px}
+.actions,.tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:600}
+.gold{background:var(--gold);color:#2c291f}
+.green{background:var(--g2);color:white}
+.light{background:#eee8db;color:var(--ink)}
+.outline{background:transparent;border:1px solid #ffffff60;color:white}
+.danger{background:#f7e8e5;color:var(--red)}
+.main{padding:0 18px 55px;margin-top:-25px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat,.panel,.person,.member{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px #33280d08}
+.stat{padding:15px 19px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:26px;color:var(--g)}
+.section{margin-top:34px;scroll-margin-top:15px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:13px}
+.head h2{margin:0;color:var(--g);font-size:23px}
+.head p,.hint{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
+.panel{padding:18px}
+.search{width:min(300px,100%);border:1px solid var(--line);border-radius:9px;padding:10px;background:white}
+.tree-scroll{overflow:auto;padding:10px 2px 20px}
+.tree{display:flex;justify-content:center;align-items:flex-start;gap:25px;min-width:max-content;padding:8px}
+.branch{display:flex;flex-direction:column;align-items:center;position:relative;padding-top:24px}
+.branch:before{content:"";position:absolute;top:0;height:24px;border-right:1px solid #c8b783}
+.node{width:190px;text-align:center;background:white;border:1px solid var(--line);border-radius:13px;padding:12px;box-shadow:0 4px 14px #00000008}
+.node.root{background:var(--g);color:white;border-color:var(--gold)}
+.avatar{width:36px;height:36px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:#efe5ce;color:var(--g);font-size:20px}
+.node.root .avatar{background:var(--gold)}
+.node b{display:block}
+.node small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.node.root small{color:#d9e2dc}
+.node .node-actions{display:flex;justify-content:center;gap:5px;margin-top:9px}
+.mini{border:1px solid #ffffff35;background:#ffffff12;color:inherit;border-radius:7px;padding:4px 8px;font-size:11px}
+.node:not(.root) .mini{border-color:var(--line);background:#f8f5ed;color:var(--g)}
+.kids{display:flex;gap:15px;position:relative;padding-top:25px;margin-top:9px}
+.kids:before{content:"";position:absolute;top:0;left:10%;right:10%;border-top:1px solid #c8b783}
+.kids>.branch{padding-top:0}
+.kids>.branch:before{top:-25px;height:25px}
+.members{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.member{padding:13px;display:flex;align-items:center;gap:11px;min-width:0}
+.member .avatar{margin:0;flex:0 0 40px;width:40px;height:40px}
+.member-info{min-width:0;flex:1}
+.member-info b{display:block;overflow-wrap:anywhere}
+.member-info small{color:var(--muted);font-size:11px;display:block;line-height:1.7}
+.member-actions{display:flex;gap:4px}
+.icon{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 7px;color:var(--g)}
+.empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);line-height:2}
+.backup{display:flex;gap:9px;flex-wrap:wrap}
+.hint{margin-top:12px}
+.footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:#85877e;font-size:12px}
+.modal-bg{position:fixed;inset:0;background:#071510bb;display:grid;place-items:center;padding:15px;z-index:10}
+.modal{background:var(--card);border-radius:17px;padding:21px;width:min(540px,100%);max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 13px;color:var(--g)}
+.field{display:grid;gap:5px;margin:11px 0}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:8px;margin-top:17px}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g);color:white;padding:10px 16px;border-radius:10px;z-index:20;box-shadow:0 8px 24px #0003;font-size:13px}
+@media(max-width:760px){
+.nav{align-items:flex-start;flex-direction:column}
+.links{width:100%;overflow:auto;flex-wrap:nowrap}
+.links button{white-space:nowrap}
+.members{grid-template-columns:1fr 1fr}
+.head{align-items:flex-start;flex-direction:column}
+.search{width:100%}
+}
+@media(max-width:480px){
+.members{grid-template-columns:1fr}
+.stats{gap:7px}
+.stat{padding:11px}
+.stat strong{font-size:21px}
+.stat small{font-size:10px}
+.two{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<header class="hero" id="top">
+<nav class="nav">
+<div class="brand">
+<div class="logo">✥</div>
+<span>الفريجي الحمد<small>شجرة العائلة والأنساب</small></span>
+</div>
+<div class="links">
+<button onclick="jump('treeSec')">الشجرة</button>
+<button onclick="jump('peopleSec')">الأفراد</button>
+<button onclick="jump('backupSec')">النسخ الاحتياطي</button>
+</div>
+</nav>
+
+<div class="hero-in">
+<div class="eyebrow">الجذور تجمعنا، والذاكرة تحفظ حكايتنا</div>
+<h1>شجرة عائلة<br>الفريجي الحمد</h1>
+<p>أضف أفراد العائلة واربط كل شخص بوالده ووالدته، وشاهد الشجرة تتكوّن تلقائياً مع كل إضافة.</p>
+<div class="actions">
+<button class="btn gold" onclick="openForm()">＋ إضافة فرد جديد</button>
+<button class="btn outline" onclick="jump('treeSec')">عرض الشجرة</button>
+</div>
+</div>
+</header>
+
+<main class="main">
+<section class="stats">
+<div class="stat"><small>عدد الأفراد</small><strong id="total">0</strong></div>
+<div class="stat"><small>عدد الأجيال</small><strong id="gens">0</strong></div>
+<div class="stat"><small>الأفراد المرتبطون</small><strong id="linked">0</strong></div>
+</section>
+
+<section class="section" id="treeSec">
+<div class="head">
+<div>
+<h2>شجرة العائلة</h2>
+<p>تظهر الفروع بحسب الأب المسجل، وتُعرض الأم في بطاقة الابن.</p>
+</div>
+<button class="btn green" onclick="openForm()">＋ إضافة فرد</button>
+</div>
+<div class="panel">
+<div class="tree-scroll" id="tree"></div>
+<p class="hint">لربط شخص بوالديه: افتح «إضافة فرد»، ثم اختر الأب والأم من القائمة. إذا لم تعرف أحد الوالدين، اتركه فارغاً.</p>
+</div>
+</section>
+
+<section class="section" id="peopleSec">
+<div class="head">
+<div>
+<h2>سجل الأفراد</h2>
+<p>ابحث عن شخص أو عدّل بياناته أو أضف ابناً له مباشرة.</p>
+</div>
+<input class="search" id="search" placeholder="ابحث بالاسم أو الفرع..." oninput="renderPeople()">
+</div>
+<div class="members" id="peopleList"></div>
+</section>
+
+<section class="section" id="backupSec">
+<div class="head">
+<div>
+<h2>حفظ ونقل البيانات</h2>
+<p>بيانات الموقع محفوظة تلقائياً على هذا الجهاز والمتصفح.</p>
+</div>
+</div>
+<div class="panel">
+<div class="backup">
+<button class="btn green" onclick="backup()">تنزيل نسخة احتياطية</button>
+<label class="btn light">استيراد نسخة JSON
+<input type="file" accept=".json,application/json" hidden onchange="restore(this.files[0])">
+</label>
+<button class="btn danger" onclick="wipe()">مسح كل البيانات</button>
+</div>
+<p class="hint">مهم: هذه النسخة تعمل محلياً على جهازك. لا يستطيع أفراد العائلة رؤية التعديلات من أجهزتهم إلا بعد ربط الموقع بقاعدة بيانات واستضافة مشتركة.</p>
+</div>
+</section>
+</main>
+
+<footer class="footer">الفريجي الحمد — حفظ الأسماء والروابط للأجيال القادمة</footer>
+
+<div class="modal-bg hidden" id="modal" onclick="if(event.target===this)closeForm()">
+<div class="modal">
+<h2 id="formTitle">إضافة فرد للعائلة</h2>
+
+<div class="field">
+<label>الاسم الكامل *</label>
+<input id="name" maxlength="120" placeholder="مثال: محمد بن ...">
+</div>
+
+<div class="two">
+<div class="field">
+<label>الجنس</label>
+<select id="gender">
+<option value="ذكر">ذكر</option>
+<option value="أنثى">أنثى</option>
+</select>
+</div>
+<div class="field">
+<label>سنة الميلاد (اختياري)</label>
+<input id="birth" inputmode="numeric" maxlength="4" placeholder="مثال: 1375">
+</div>
+</div>
+
+<div class="two">
+<div class="field">
+<label>الأب</label>
+<select id="father"><option value="">غير محدد / الجد الأعلى</option></select>
+</div>
+<div class="field">
+<label>الأم</label>
+<select id="mother"><option value="">غير محددة</option></select>
+</div>
+</div>
+
+<div class="field">
+<label>الفرع / الأسرة (اختياري)</label>
+<input id="branch" maxlength="100" placeholder="اسم الفرع أو الأسرة">
+</div>
+
+<div class="field">
+<label>ملاحظات (اختياري)</label>
+<textarea id="notes" rows="3" maxlength="1000" placeholder="معلومات إضافية موثوقة"></textarea>
+</div>
+
+<div class="modal-actions">
+<button class="btn green" onclick="savePerson()">حفظ البيانات</button>
+<button class="btn light" onclick="closeForm()">إلغاء</button>
+</div>
+<p class="hint">لا نضيف أنساباً تلقائياً؛ أنت من يحدد الأسماء والروابط الصحيحة.</p>
+</div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+const STORE='family_al_furaiji_alhamad_v3';
+let people=read(),editId=null,toastTimer;
+
+function read(){
+try{
+let x=JSON.parse(localStorage.getItem(STORE)||'[]');
+return Array.isArray(x)?x:[];
+}catch{return []}
+}
+
+function save(){
+localStorage.setItem(STORE,JSON.stringify(people));
+render();
+}
+
+function safe(v){
+return String(v??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function notify(s){
+let t=document.getElementById('toast');
+t.textContent=s;
+t.classList.remove('hidden');
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>t.classList.add('hidden'),2500);
+}
+
+function jump(id){
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+function generation(p,seen=new Set()){
+if(seen.has(String(p.id)))return 1;
+seen.add(String(p.id));
+let f=people.find(x=>String(x.id)===String(p.father));
+return f?generation(f,seen)+1:1;
+}
+
+function fillParents(id){
+let f=document.getElementById('father');
+let m=document.getElementById('mother');
+let opts=people
+.filter(p=>String(p.id)!==String(id))
+.sort((a,b)=>a.name.localeCompare(b.name,'ar'))
+.map(p=>`<option value="${safe(p.id)}">${safe(p.name)}</option>`)
+.join('');
+
+f.innerHTML='<option value="">غير محدد / الجد الأعلى</option>'+opts;
+m.innerHTML='<option value="">غير محددة</option>'+opts;
+}
+
+function openForm(id=null,parentId=null){
+editId=id;
+let p=people.find(x=>String(x.id)===String(id));
+
+document.getElementById('formTitle').textContent=
+p?'تعديل بيانات الفرد':'إضافة فرد للعائلة';
+
+fillParents(id);
+
+document.getElementById('name').value=p?.name||'';
+document.getElementById('gender').value=p?.gender||'ذكر';
+document.getElementById('birth').value=p?.birth||'';
+document.getElementById('father').value=p?.father||parentId||'';
+document.getElementById('mother').value=p?.mother||'';
+document.getElementById('branch').value=p?.branch||'';
+document.getElementById('notes').value=p?.notes||'';
+
+document.getElementById('modal').classList.remove('hidden');
+setTimeout(()=>document.getElementById('name').focus(),50);
+}
+
+function closeForm(){
+document.getElementById('modal').classList.add('hidden');
+editId=null;
+}
+
+function createsCycle(id,father){
+let cur=father,seen=new Set();
+
+while(cur){
+if(String(cur)===String(id))return true;
+if(seen.has(String(cur)))return true;
+seen.add(String(cur));
+cur=people.find(p=>String(p.id)===String(cur))?.father||'';
+}
+return false;
+}
+
+function savePerson(){
+let name=document.getElementById('name').value.trim();
+
+if(!name){
+notify('اكتب الاسم الكامل أولاً');
+return;
+}
+
+let father=document.getElementById('father').value;
+let mother=document.getElementById('mother').value;
+
+if(editId&&(father===editId||mother===editId)){
+notify('لا يمكن اختيار الشخص نفسه كأب أو أم');
+return;
+}
+
+if(father&&mother&&father===mother){
+notify('اختر شخصين مختلفين للأب والأم');
+return;
+}
+
+if(editId&&createsCycle(editId,father)){
+notify('هذا الربط يصنع حلقة في الشجرة؛ اختر أباً آخر');
+return;
+}
+
+let data={
+name,
+gender:document.getElementById('gender').value,
+birth:document.getElementById('birth').value.trim(),
+father,
+mother,
+branch:document.getElementById('branch').value.trim(),
+notes:document.getElementById('notes').value.trim()
+};
+
+if(editId){
+Object.assign(people.find(p=>String(p.id)===String(editId)),data);
+}else{
+people.push({
+id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),
+...data
+});
+}
+
+closeForm();
+save();
+notify('تم حفظ الفرد وربطه بنجاح');
+}
+
+function deletePerson(id){
+let p=people.find(x=>String(x.id)===String(id));
+
+if(!p||!confirm(`حذف ${p.name}؟ ستبقى بيانات الأبناء لكن سيُزال ارتباطهم به.`))return;
+
+people=people.filter(x=>String(x.id)!==String(id));
+
+people.forEach(x=>{
+if(String(x.father)===String(id))x.father='';
+if(String(x.mother)===String(id))x.mother='';
+});
+
+save();
+notify('تم حذف الفرد');
+}
+
+function addChild(id){
+openForm(null,id);
+}
+
+function node(p,level=1,path=new Set()){
+let key=String(p.id);
+
+if(path.has(key))return '';
+
+let next=new Set(path);
+next.add(key);
+
+let kids=people.filter(x=>String(x.father)===key);
+let mom=p.mother?people.find(x=>String(x.id)===String(p.mother)):null;
+
+return `<div class="branch">
+<div class="node ${level===1?'root':''}">
+<div class="avatar">${p.gender==='أنثى'?'♙':'♟'}</div>
+<b>${safe(p.name)}</b>
+<small>${p.birth?'مواليد '+safe(p.birth):'الجيل '+level}${mom?' · الأم: '+safe(mom.name):''}</small>
+<div class="node-actions">
+<button class="mini" onclick="addChild('${safe(p.id)}')">＋ ابن/ابنة</button>
+<button class="mini" onclick="openForm('${safe(p.id)}')">تعديل</button>
+</div>
+</div>
+${kids.length?`<div class="kids">${kids.map(k=>node(k,level+1,next)).join('')}</div>`:''}
+</div>`;
+}
+
+function renderTree(){
+let roots=people.filter(p=>
+!p.father||!people.some(x=>String(x.id)===String(p.father))
+);
+
+document.getElementById('tree').innerHTML=roots.length?
+`<div class="tree">${roots.map(p=>node(p)).join('')}</div>`:
+'<div class="empty">الشجرة فارغة حالياً.<br>أضف الجد الأعلى أولاً، ثم أضف أبناءه واربطهم به.</div>';
+}
+
+function renderPeople(){
+let q=document.getElementById('search').value.trim().toLowerCase();
+
+let list=people.filter(p=>
+(p.name+' '+(p.branch||'')).toLowerCase().includes(q)
+).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+
+document.getElementById('peopleList').innerHTML=list.length?
+list.map(p=>{
+let f=people.find(x=>String(x.id)===String(p.father));
+let m=people.find(x=>String(x.id)===String(p.mother));
+
+return `<article class="member">
+<div class="avatar">${p.gender==='أنثى'?'♙':'♟'}</div>
+<div class="member-info">
+<b>${safe(p.name)}</b>
+<small>${safe(p.branch||'')} ${p.birth?'· '+safe(p.birth):''}<br>
+${f?'الأب: '+safe(f.name):'الأب غير محدد'}${m?' · الأم: '+safe(m.name):''}
+</small>
+</div>
+<div class="member-actions">
+<button class="icon" title="إضافة ابن" onclick="addChild('${safe(p.id)}')">＋</button>
+<button class="icon" title="تعديل" onclick="openForm('${safe(p.id)}')">✎</button>
+<button class="icon" title="حذف" onclick="deletePerson('${safe(p.id)}')">×</button>
+</div>
+</article>`;
+}).join(''):
+'<div class="empty">لا توجد أسماء مطابقة. أضف أول فرد من زر «إضافة فرد جديد».</div>';
+}
+
+function render(){
+document.getElementById('total').textContent=people.length;
+
+document.getElementById('gens').textContent=
+people.length?Math.max(...people.map(p=>generation(p))):0;
+
+document.getElementById('linked').textContent=
+people.filter(p=>p.father||p.mother).length;
+
+renderTree();
+renderPeople();
+}
+
+function backup(){
+let blob=new Blob([
+JSON.stringify({family:'الفريجي الحمد',version:3,people},null,2)
+],{type:'application/json'});
+
+let a=document.createElement('a');
+let u=URL.createObjectURL(blob);
+
+a.href=u;
+a.download='شجرة-الفريجي-الحمد-نسخة-احتياطية.json';
+a.click();
+
+setTimeout(()=>URL.revokeObjectURL(u),1000);
+notify('تم تنزيل النسخة الاحتياطية');
+}
+
+function restore(file){
+if(!file)return;
+
+let r=new FileReader();
+
+r.onload=()=>{
+try{
+let d=JSON.parse(r.result);
+
+if(!Array.isArray(d.people))throw 0;
+
+let incoming=d.people;
+
+if(!confirm('استبدال بيانات هذا الجهاز بالنسخة المختارة؟'))return;
+
+let old=people;
+people=incoming;
+
+if(people.some(p=>!p.id||!p.name)||hasCycle()){
+people=old;
+throw 0;
+}
+
+save();
+notify('تم استيراد البيانات بنجاح');
+
+}catch{
+notify('تعذر استيراد الملف؛ تأكد أنه نسخة صادرة من الموقع');
+}
+};
+
+r.readAsText(file);
+}
+
+function hasCycle(){
+return people.some(p=>createsCycle(p.id,p.father));
+}
+
+function wipe(){
+if(!confirm('هل تريد حذف جميع أفراد العائلة من هذا المتصفح نهائياً؟'))return;
+
+people=[];
+save();
+notify('تم مسح البيانات');
+}
+
+render();
+</script>
+</body>
+</html>
