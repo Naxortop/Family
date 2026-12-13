@@ -1,745 +1,644 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفريجي الحمد | شجرة العائلة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+  --green:#12372e;
+  --green2:#205342;
+  --gold:#c9a86a;
+  --bg:#f4f0e7;
+  --line:#c8b783;
+  --muted:#778078;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#26352f;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+.hero{
+  background:linear-gradient(130deg,#0b2621,#194638);
+  color:white;padding:25px 5% 60px
+}
+.nav,.hero-content,.main{max-width:1300px;margin:auto}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:20px;font-weight:bold}
+.brand small{display:block;color:var(--gold);font-size:12px}
+.links{display:flex;gap:8px}
+.links button{background:transparent;border:0;color:white;padding:9px}
+.hero-content{padding-top:40px}
+.hero h1{font-size:clamp(32px,5vw,50px);margin:10px 0}
+.hero p{color:#d5e0d8;line-height:2}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:bold}
+.gold{background:var(--gold);color:#30291e}
+.green{background:var(--green2);color:white}
+.light{background:#eee8db;color:#26352f}
+.danger{background:#f7e8e5;color:#9a4038}
+
+.main{padding:0 18px 50px;margin-top:-25px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat,.panel,.member{
+  background:#fffdf8;border:1px solid #e6dece;
+  border-radius:15px;padding:16px
+}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;color:var(--green)}
+.section{margin-top:35px}
+.section-head{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:14px
+}
+.section-head h2{color:var(--green);margin:0}
+.section-head p{font-size:12px;color:var(--muted)}
+.search{padding:10px;border:1px solid #e6dece;border-radius:9px}
+
+.tree-toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.zoom-controls{display:flex;align-items:center;gap:6px}
+.zoom-controls button{
+  background:white;border:1px solid #e6dece;
+  border-radius:8px;padding:7px 13px;color:var(--green)
+}
+#zoomLabel{min-width:50px;text-align:center;direction:ltr}
+
+.tree-viewport{
+  height:68vh;min-height:400px;overflow:hidden;
+  position:relative;border:1px solid #e6dece;
+  border-radius:12px;background-color:#faf8f1;
+  background-image:radial-gradient(#d9d0bd 1px,transparent 1px);
+  background-size:22px 22px;touch-action:none;cursor:grab
+}
+.tree-stage{
+  position:absolute;top:0;left:0;
+  transform-origin:0 0;padding:60px;
+  min-width:max-content
+}
+.tree{
+  display:flex;justify-content:center;align-items:flex-start;
+  gap:45px;direction:rtl;min-width:max-content
+}
+
+/* كل عائلة: زوج + زوجة + أبناؤهما */
+.family{
+  display:flex;flex-direction:column;
+  align-items:center;position:relative;padding-top:25px
+}
+
+/* خط ينزل من الجيل السابق */
+.family:not(.first-family)::before{
+  content:"";position:absolute;top:0;height:25px;
+  border-right:2px solid var(--line)
+}
+
+/* الزوج والزوجة بجانب بعض */
+.couple{
+  display:flex;align-items:center;justify-content:center;
+  direction:rtl;position:relative;gap:0
+}
+.person{
+  width:175px;min-height:105px;
+  background:white;border:1px solid #e6dece;
+  border-radius:13px;padding:12px;text-align:center;
+  box-shadow:0 4px 14px #0000000d;
+  position:relative;z-index:1
+}
+.person.male{border-top:4px solid var(--green)}
+.person.female{border-top:4px solid #c18c9c}
+.person.root{background:var(--green);color:white;border-color:var(--gold)}
+.person.root small{color:#d9e2dc}
+
+.avatar{
+  width:35px;height:35px;margin:0 auto 6px;
+  border-radius:50%;display:grid;place-items:center;
+  background:#efe5ce;color:var(--green);font-size:20px
+}
+.person b{display:block;overflow-wrap:anywhere}
+.person small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+
+/* خط الزواج بين الزوج والزوجة */
+.marriage-line{
+  width:35px;height:2px;background:var(--line);
+  flex-shrink:0;position:relative
+}
+.marriage-line::after{
+  content:"♡";position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  background:#faf8f1;color:#a78b4f;
+  font-size:15px;padding:0 3px
+}
+
+/* الأبناء ينزلون من خط الزواج */
+.children{
+  display:flex;align-items:flex-start;
+  justify-content:center;gap:22px;
+  position:relative;padding-top:35px;margin-top:0
+}
+
+/* الخط الأفقي يبدأ وينتهي عند مراكز الأبناء */
+.children.has-many::before{
+  content:"";position:absolute;top:0;
+  left:calc(var(--first-center, 50%) );
+  right:calc(var(--last-center, 50%) );
+  border-top:2px solid var(--line)
+}
+
+/* الخط العمودي النازل لكل ابن */
+.children>.family::before{
+  content:"";position:absolute;top:0;height:35px;
+  border-right:2px solid var(--line)
+}
+
+.children>.family{padding-top:35px}
+.children>.family::before{top:0;height:35px}
+
+/* إذا كان الابن وحيداً ينزل الخط من المنتصف مباشرة */
+.children.single::before{display:none}
+.children.single>.family::before{top:0;height:35px}
+
+.person-actions{display:flex;justify-content:center;gap:5px;margin-top:9px}
+.mini{
+  border:1px solid #e6dece;background:#f8f5ed;
+  color:var(--green);border-radius:7px;padding:4px 7px;font-size:10px
+}
+.person.root .mini{background:#ffffff18;color:white;border-color:#ffffff40}
+
+.members{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.member{display:flex;align-items:center;gap:10px}
+.member-info{flex:1;min-width:0}
+.member-info small{display:block;color:var(--muted);font-size:11px;line-height:1.8}
+.member-actions{display:flex;gap:4px}
+.icon{border:1px solid #e6dece;background:white;border-radius:7px;padding:5px 8px;color:var(--green)}
+.empty{padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
+
+.modal-bg{
+  position:fixed;inset:0;background:#071510bb;
+  display:grid;place-items:center;padding:15px;z-index:10
+}
+.modal{
+  background:#fffdf8;border-radius:17px;padding:22px;
+  width:min(550px,100%);max-height:92vh;overflow:auto
+}
+.modal h2{color:var(--green);margin-top:0}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px;border:1px solid #e6dece;
+  border-radius:9px;background:white
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:8px;margin-top:18px}
+.hidden{display:none!important}
+.toast{
+  position:fixed;bottom:18px;left:50%;
+  transform:translateX(-50%);background:var(--green);
+  color:white;padding:12px 18px;border-radius:10px;z-index:20
+}
+.footer{text-align:center;padding:25px;color:var(--muted)}
+
+@media(max-width:760px){
+  .nav{flex-direction:column;align-items:flex-start}
+  .members{grid-template-columns:1fr}
+  .section-head{flex-direction:column;align-items:flex-start}
+  .search{width:100%}
+  .tree-viewport{height:60vh}
+}
+@media(max-width:480px){
+  .stats{gap:7px}
+  .stat{padding:11px}
+  .stat strong{font-size:20px}
+  .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+<nav class="nav">
+  <div class="brand">✥ الفريجي الحمد
+    <small>شجرة العائلة والأنساب</small>
+  </div>
+  <div class="links">
+    <button onclick="jump('treeSec')">الشجرة</button>
+    <button onclick="jump('peopleSec')">الأفراد</button>
+    <button onclick="jump('backupSec')">النسخ الاحتياطي</button>
+  </div>
+</nav>
+<div class="hero-content">
+  <div style="color:var(--gold)">الجذور تجمعنا والذاكرة تحفظ حكايتنا</div>
+  <h1>شجرة عائلة<br>الفريجي الحمد</h1>
+  <p>اربط الزوج والزوجة والأبناء، وشاهد الشجرة تتوسع مع الأجيال.</p>
+  <button class="btn gold" onclick="openForm()">＋ إضافة فرد جديد</button>
+</div>
+</header>
+
+<main class="main">
+
+<section class="stats">
+  <div class="stat"><small>عدد الأفراد</small><strong id="total">0</strong></div>
+  <div class="stat"><small>عدد الأجيال</small><strong id="gens">0</strong></div>
+  <div class="stat"><small>روابط الزواج</small><strong id="marriages">0</strong></div>
+</section>
+
+<section class="section" id="treeSec">
+<div class="section-head">
+  <div><h2>شجرة العائلة</h2><p>الزوج والزوجة بجانب بعض، والأبناء أسفل خط الزواج.</p></div>
+  <button class="btn green" onclick="openForm()">＋ إضافة فرد</button>
+</div>
+
+<div class="panel">
+  <div class="tree-toolbar">
+    <div class="zoom-controls">
+      <button onclick="zoomBy(.15)">＋</button>
+      <button onclick="zoomBy(-.15)">−</button>
+      <span id="zoomLabel">100%</span>
+      <button onclick="fitTree()">ملاءمة</button>
+      <button onclick="resetView()">إعادة ضبط</button>
+    </div>
+  </div>
+  <div class="tree-viewport" id="viewport">
+    <div class="tree-stage" id="stage">
+      <div class="tree" id="tree"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="section" id="peopleSec">
+<div class="section-head">
+  <div><h2>سجل الأفراد</h2><p>ابحث وعدّل بيانات الأفراد.</p></div>
+  <input class="search" id="search" placeholder="ابحث بالاسم..." oninput="renderPeople()">
+</div>
+<div class="members" id="peopleList"></div>
+</section>
+
+<section class="section" id="backupSec">
+<h2>حفظ البيانات</h2>
+<div class="panel">
+  <button class="btn green" onclick="backup()">تنزيل نسخة احتياطية</button>
+  <label class="btn light">استيراد نسخة
+    <input type="file" accept=".json" hidden onchange="restore(this.files[0])">
+  </label>
+  <button class="btn danger" onclick="wipe()">مسح البيانات</button>
+  <p style="font-size:12px;color:var(--muted)">البيانات تحفظ على هذا الجهاز والمتصفح.</p>
+</div>
+</section>
+
+</main>
+
+<footer class="footer">الفريجي الحمد — حفظ الأسماء للأجيال القادمة</footer>
+
+<div class="modal-bg hidden" id="modal" onclick="if(event.target===this)closeForm()">
+<div class="modal">
+<h2 id="formTitle">إضافة فرد للعائلة</h2>
+
+<div class="field">
+<label>الاسم الكامل *</label>
+<input id="name" placeholder="الاسم الكامل">
+</div>
+
+<div class="two">
+<div class="field">
+<label>الجنس</label>
+<select id="gender">
+<option value="ذكر">ذكر</option>
+<option value="أنثى">أنثى</option>
+</select>
+</div>
+<div class="field">
+<label>سنة الميلاد</label>
+<input id="birth" placeholder="مثال: 1375">
+</div>
+</div>
+
+<div class="two">
+<div class="field">
+<label>الأب</label>
+<select id="father"></select>
+</div>
+<div class="field">
+<label>الأم</label>
+<select id="mother"></select>
+</div>
+</div>
+
+<div class="field">
+<label>الزوج أو الزوجة (يمكن اختيار أكثر من شخص)</label>
+<select id="spouses" multiple size="5"></select>
+</div>
+
+<div class="field">
+<label>الفرع أو الأسرة</label>
+<input id="branch">
+</div>
+
+<div class="field">
+<label>ملاحظات</label>
+<textarea id="notes" rows="3"></textarea>
+</div>
+
+<div class="modal-actions">
+<button class="btn green" onclick="savePerson()">حفظ</button>
+<button class="btn light" onclick="closeForm()">إلغاء</button>
+</div>
+</div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
 <script>
 const STORE='family_al_furaiji_alhamad_v3';
-
-let people=read();
-let editId=null;
+let people=read(),editId=null;
 let scale=1,tx=20,ty=20,drag=null;
-let toastTimer=null;
-let renderedCards=new Set();
 
 function read(){
-  try{
-    let data=JSON.parse(localStorage.getItem(STORE)||'[]');
-    return data.map(p=>({
-      ...p,
-      spouses:Array.isArray(p.spouses)?p.spouses:(p.spouseIds||[]),
-      defaultSpouseId:p.defaultSpouseId||''
-    }));
-  }catch{return []}
+ try{
+  let a=JSON.parse(localStorage.getItem(STORE)||'[]');
+  return a.map(p=>({...p,spouses:Array.isArray(p.spouses)?p.spouses:(p.spouseIds||[])}));
+ }catch{return []}
+}
+function get(id){return people.find(p=>String(p.id)===String(id))}
+function save(){localStorage.setItem(STORE,JSON.stringify(people));render()}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function notify(s){
+ let t=document.getElementById('toast');t.textContent=s;t.classList.remove('hidden');
+ setTimeout(()=>t.classList.add('hidden'),2500)
+}
+function jump(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function generation(p,seen=new Set()){
+ if(seen.has(String(p.id)))return 1;
+ seen.add(String(p.id));
+ let f=get(p.father);
+ return f?generation(f,seen)+1:1
 }
 
-function get(id){
-  if(id===null||id===undefined||id==='')return null;
-  return people.find(p=>String(p.id)===String(id))||null;
-}
-
-function save(){
-  localStorage.setItem(STORE,JSON.stringify(people));
-  render();
-}
-
-function safe(v){
-  return String(v??'').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
-function notify(message){
-  let t=document.getElementById('toast');
-  t.textContent=message;
-  t.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.add('hidden'),2500);
-}
-
-function jump(id){
-  document.getElementById(id).scrollIntoView({behavior:'smooth'});
-}
-
-/* استخراج الزوجات المسجلات أو المستنتجات من بيانات الأبناء */
-function getWives(husband){
-  let ids=new Set((husband.spouses||[]).map(String));
-
-  people.forEach(child=>{
-    if(
-      String(child.father)===String(husband.id)&&
-      child.mother
-    ){
-      ids.add(String(child.mother));
-    }
-  });
-
-  return [...ids]
-    .map(get)
-    .filter(p=>p&&p.gender==='أنثى');
-}
-
-/* الزوجة الافتراضية للأب */
-function getDefaultWife(husband){
-  if(!husband)return null;
-
-  let wives=getWives(husband);
-
-  let preferred=get(husband.defaultSpouseId);
-
-  if(preferred&&wives.some(w=>String(w.id)===String(preferred.id))){
-    return preferred;
-  }
-
-  let spouseList=(husband.spouses||[])
-    .map(get)
-    .filter(p=>p&&p.gender==='أنثى');
-
-  return spouseList.at(-1)||wives.at(-1)||null;
-}
-
-/* استخراج زوج المرأة */
-function getHusband(wife){
-  if(!wife)return null;
-
-  let husbands=(wife.spouses||[])
-    .map(get)
-    .filter(p=>p&&p.gender==='ذكر');
-
-  return husbands.at(-1)||null;
-}
-
-/* الأبناء حسب الأب والأم */
-function getChildren(husband,wife){
-  return people.filter(child=>{
-    if(String(child.father)!==String(husband.id))return false;
-
-    if(wife){
-      return String(child.mother)===String(wife.id);
-    }
-
-    return !child.mother||!get(child.mother);
-  });
-}
-
-/* نموذج الإضافة والتعديل */
 function fillParents(id){
-  let options=people
-    .filter(p=>String(p.id)!==String(id))
-    .map(p=>`<option value="${safe(p.id)}">${safe(p.name)}</option>`)
-    .join('');
-
-  document.getElementById('father').innerHTML=
-    '<option value="">غير محدد</option>'+options;
-
-  document.getElementById('mother').innerHTML=
-    '<option value="">غير محددة</option>'+options;
-
-  document.getElementById('spouses').innerHTML=options;
+ let options=people.filter(p=>String(p.id)!==String(id))
+ .map(p=>`<option value="${safe(p.id)}">${safe(p.name)}</option>`).join('');
+ document.getElementById('father').innerHTML='<option value="">غير محدد</option>'+options;
+ document.getElementById('mother').innerHTML='<option value="">غير محددة</option>'+options;
+ document.getElementById('spouses').innerHTML=options
 }
 
-function openForm(
-  id=null,
-  parentId=null,
-  parentRole='father',
-  otherParentId=null,
-  otherRole=null
-){
-  editId=id;
-  let p=get(id);
+function openForm(id=null,parentId=null){
+ editId=id;let p=get(id);
+ document.getElementById('formTitle').textContent=p?'تعديل بيانات الفرد':'إضافة فرد جديد';
+ fillParents(id);
+ document.getElementById('name').value=p?.name||'';
+ document.getElementById('gender').value=p?.gender||'ذكر';
+ document.getElementById('birth').value=p?.birth||'';
+ document.getElementById('father').value=p?.father||parentId||'';
+ document.getElementById('mother').value=p?.mother||'';
+ document.getElementById('branch').value=p?.branch||'';
+ document.getElementById('notes').value=p?.notes||'';
+ let selected=p?.spouses||[];
+ Array.from(document.getElementById('spouses').options).forEach(o=>o.selected=selected.some(x=>String(x)===o.value));
+ document.getElementById('modal').classList.remove('hidden')
+}
+function closeForm(){document.getElementById('modal').classList.add('hidden');editId=null}
 
-  document.getElementById('formTitle').textContent=
-    p?'تعديل بيانات الفرد':'إضافة فرد جديد';
-
-  fillParents(id);
-
-  document.getElementById('name').value=p?.name||'';
-  document.getElementById('gender').value=p?.gender||'ذكر';
-  document.getElementById('birth').value=p?.birth||'';
-  document.getElementById('father').value=p?.father||'';
-  document.getElementById('mother').value=p?.mother||'';
-  document.getElementById('branch').value=p?.branch||'';
-  document.getElementById('notes').value=p?.notes||'';
-
-  if(!p&&parentId){
-    document.getElementById(parentRole).value=parentId;
-  }
-
-  if(!p&&otherParentId&&otherRole){
-    document.getElementById(otherRole).value=otherParentId;
-  }
-
-  /* عند اختيار الأب، نضع زوجته الافتراضية كأم */
-  if(!p&&parentRole==='father'&&parentId){
-    let father=get(parentId);
-    let wife=getDefaultWife(father);
-
-    if(wife){
-      document.getElementById('mother').value=wife.id;
-    }
-  }
-
-  let selected=p?.spouses||[];
-
-  Array.from(document.getElementById('spouses').options)
-    .forEach(o=>{
-      o.selected=selected.some(x=>String(x)===o.value);
-    });
-
-  document.getElementById('modal').classList.remove('hidden');
+function createsCycle(id,father){
+ let cur=father,seen=new Set();
+ while(cur){
+  if(String(cur)===String(id)||seen.has(String(cur)))return true;
+  seen.add(String(cur));cur=get(cur)?.father||''
+ }
+ return false
 }
 
-function closeForm(){
-  document.getElementById('modal').classList.add('hidden');
-  editId=null;
-}
-
-/* عند تغيير الأب تتحدد الأم تلقائياً */
-document.getElementById('father').addEventListener('change',function(){
-  let father=get(this.value);
-  let wife=getDefaultWife(father);
-
-  document.getElementById('mother').value=wife?wife.id:'';
-});
-
-/* عند تغيير الأم، نحاول تحديد الأب من زواجها */
-document.getElementById('mother').addEventListener('change',function(){
-  let mother=get(this.value);
-  let father=getHusband(mother);
-
-  if(father&&!document.getElementById('father').value){
-    document.getElementById('father').value=father.id;
-  }
-});
-
-/* منع ربط الشخص بنفسه أو إنشاء دورة في النسب */
-function createsCycle(id,parentId){
-  let current=parentId;
-  let seen=new Set();
-
-  while(current){
-    if(String(current)===String(id))return true;
-    if(seen.has(String(current)))return true;
-
-    seen.add(String(current));
-
-    let p=get(current);
-    current=p?.father||'';
-  }
-
-  return false;
-}
-
-/* حفظ الشخص وربط الزواج من الطرفين */
 function savePerson(){
-  let name=document.getElementById('name').value.trim();
+ let name=document.getElementById('name').value.trim();
+ if(!name){notify('اكتب الاسم أولاً');return}
+ let father=document.getElementById('father').value;
+ let mother=document.getElementById('mother').value;
+ if(father&&mother&&father===mother){notify('اختر شخصين مختلفين');return}
+ if(editId&&(father===editId||mother===editId)){notify('لا يمكن اختيار الشخص نفسه كوالد');return}
+ if(editId&&createsCycle(editId,father)){notify('هذا الربط غير صحيح');return}
 
-  if(!name){
-    notify('اكتب الاسم أولاً');
-    return;
-  }
-
-  let father=document.getElementById('father').value;
-  let mother=document.getElementById('mother').value;
-
-  if(father&&mother&&father===mother){
-    notify('اختر أباً وأماً مختلفين');
-    return;
-  }
-
-  if(editId&&(father===editId||mother===editId)){
-    notify('لا يمكن ربط الشخص بنفسه');
-    return;
-  }
-
-  if(editId&&(createsCycle(editId,father)||createsCycle(editId,mother))){
-    notify('هذا الربط قد يسبب دورة غير صحيحة في الشجرة');
-    return;
-  }
-
-  let spouseIds=Array.from(
-    document.getElementById('spouses').selectedOptions
-  ).map(o=>o.value);
-
-  let data={
-    name,
-    gender:document.getElementById('gender').value,
-    birth:document.getElementById('birth').value.trim(),
-    father,
-    mother,
-    spouses:spouseIds,
-    defaultSpouseId:spouseIds.at(-1)||'',
-    branch:document.getElementById('branch').value.trim(),
-    notes:document.getElementById('notes').value.trim()
-  };
-
-  let id=editId;
-
-  if(editId){
-    let old=get(editId);
-
-    /* إزالة الربط القديم من الطرف الآخر */
-    (old.spouses||[]).forEach(sid=>{
-      let s=get(sid);
-
-      if(s){
-        s.spouses=(s.spouses||[])
-          .filter(x=>String(x)!==String(editId));
-
-        if(String(s.defaultSpouseId)===String(editId)){
-          s.defaultSpouseId=s.spouses.at(-1)||'';
-        }
-      }
-    });
-
-    Object.assign(old,data);
-  }else{
-    id=crypto.randomUUID
-      ?crypto.randomUUID()
-      :String(Date.now()+Math.random());
-
-    people.push({id,...data});
-  }
-
-  /* إنشاء الربط العكسي للزواج */
-  spouseIds.forEach(sid=>{
-    let s=get(sid);
-
-    if(s&&!s.spouses?.some(x=>String(x)===String(id))){
-      s.spouses=[...(s.spouses||[]),id];
-    }
+ let spouseIds=Array.from(document.getElementById('spouses').selectedOptions).map(o=>o.value);
+ let data={
+  name,gender:document.getElementById('gender').value,
+  birth:document.getElementById('birth').value.trim(),
+  father,mother,spouses:spouseIds,
+  branch:document.getElementById('branch').value.trim(),
+  notes:document.getElementById('notes').value.trim()
+ };
+ let id=editId;
+ if(editId){
+  let old=get(editId);
+  (old.spouses||[]).forEach(sid=>{
+   let s=get(sid);
+   if(s)s.spouses=(s.spouses||[]).filter(x=>String(x)!==String(editId))
   });
-
-  closeForm();
-  save();
-  notify('تم حفظ البيانات');
+  Object.assign(old,data)
+ }else{
+  id=crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
+  people.push({id,...data})
+ }
+ spouseIds.forEach(sid=>{
+  let s=get(sid);
+  if(s&&!s.spouses?.some(x=>String(x)===String(id)))s.spouses=[...(s.spouses||[]),id]
+ });
+ closeForm();save();notify('تم حفظ البيانات')
 }
 
-/* إضافة ابن من بطاقة الأب أو الأم */
-function addChild(id){
-  let p=get(id);
-  if(!p)return;
-
-  if(p.gender==='أنثى'){
-    let husband=getHusband(p);
-
-    if(husband){
-      openForm(null,husband.id,'father',p.id,'mother');
-    }else{
-      openForm(null,p.id,'mother');
-    }
-    return;
-  }
-
-  let wife=getDefaultWife(p);
-
-  if(wife){
-    openForm(null,p.id,'father',wife.id,'mother');
-  }else{
-    openForm(null,p.id,'father');
-  }
-}
-
-/* حذف شخص */
+function addChild(id){openForm(null,id)}
 function deletePerson(id){
-  let p=get(id);
-  if(!p||!confirm('حذف '+p.name+'؟'))return;
-
-  people=people.filter(x=>String(x.id)!==String(id));
-
-  people.forEach(x=>{
-    if(String(x.father)===String(id))x.father='';
-    if(String(x.mother)===String(id))x.mother='';
-
-    x.spouses=(x.spouses||[])
-      .filter(s=>String(s)!==String(id));
-
-    if(String(x.defaultSpouseId)===String(id)){
-      x.defaultSpouseId=x.spouses.at(-1)||'';
-    }
-  });
-
-  save();
-  notify('تم حذف الفرد');
+ let p=get(id);if(!p||!confirm('حذف '+p.name+'؟'))return;
+ people=people.filter(x=>String(x.id)!==String(id));
+ people.forEach(x=>{
+  if(String(x.father)===String(id))x.father='';
+  if(String(x.mother)===String(id))x.mother='';
+  x.spouses=(x.spouses||[]).filter(s=>String(s)!==String(id))
+ });
+ save();notify('تم حذف الفرد')
 }
 
-/* بطاقة الفرد: لا نكرر البطاقة الكاملة للشخص نفسه */
+/* بطاقة الفرد */
 function personCard(p,role){
-  if(!p)return '';
-
-  let id=String(p.id);
-
-  if(renderedCards.has(id)){
-    return `<div class="person-reference">مرتبط في فرع آخر</div>`;
-  }
-
-  renderedCards.add(id);
-
-  return `
-    <div class="person ${role}">
-      <div class="avatar">${p.gender==='أنثى'?'♙':'♟'}</div>
-      <b>${safe(p.name)}</b>
-      <small>${p.birth?'مواليد '+safe(p.birth):''}</small>
-      <div class="person-actions">
-        <button class="mini" onclick="addChild('${safe(p.id)}')">＋ ابن</button>
-        <button class="mini" onclick="openForm('${safe(p.id)}')">تعديل</button>
-      </div>
-    </div>
-  `;
+ return `
+ <div class="person ${role}">
+  <div class="avatar">${p.gender==='أنثى'?'♙':'♟'}</div>
+  <b>${safe(p.name)}</b>
+  <small>${p.birth?'مواليد '+safe(p.birth):''}</small>
+  <div class="person-actions">
+   <button class="mini" onclick="addChild('${safe(p.id)}')">＋ ابن</button>
+   <button class="mini" onclick="openForm('${safe(p.id)}')">تعديل</button>
+  </div>
+ </div>`
 }
 
-/* وحدة الزواج */
-function renderHousehold(husband,wife,path,isRoot=false){
-  if(!husband)return '';
+/*
+  يرسم وحدة زواج مستقلة:
+  الزوج بجانب الزوجة، وخط الزواج في المنتصف.
+  الأبناء المتصلون بهذه الزوجة يظهرون أسفل خط الزواج.
+*/
+function coupleUnit(husband,wife,level,path,visited,root=false){
+ let wifeId=String(wife?.id||'');
+ let children=people.filter(c=>
+  String(c.father)===String(husband.id) &&
+  (!wife || String(c.mother)===wifeId)
+ );
 
-  let children=getChildren(husband,wife);
+ let childHtml=children.map(c=>
+  familyNode(c,level+1,new Set(path),visited,false)
+ ).join('');
 
-  let nextPath=new Set(path);
-  nextPath.add(String(husband.id));
+ let couple=`
+ <div class="couple">
+  ${personCard(husband,root?'root':'male')}
+  ${wife?`<div class="marriage-line"></div>${personCard(wife,'female')}`:''}
+ </div>`;
 
-  if(wife)nextPath.add(String(wife.id));
+ let kids='';
+ if(children.length){
+  kids=`<div class="children ${children.length===1?'single':'has-many'}">${childHtml}</div>`;
+ }
 
-  let husbandCard=personCard(husband,isRoot?'root':'male');
-  let wifeCard=wife?personCard(wife,'female'):'';
-
-  let couple=`
-    <div class="couple">
-      ${husbandCard}
-      ${wife?`
-        <div class="marriage-line"></div>
-        ${wifeCard}
-      `:''}
-    </div>
-  `;
-
-  let childHtml=children.map(child=>
-    renderFamily(child,nextPath,false)
-  ).join('');
-
-  let kids=childHtml?`
-    <div class="children ${children.length>1?'has-many':'single'}">
-      ${childHtml}
-    </div>
-  `:'';
-
-  return `
-    <div class="family ${isRoot?'first-family':''}">
-      ${couple}
-      ${kids}
-    </div>
-  `;
+ return `<div class="family ${root?'first-family':''}">${couple}${kids}</div>`
 }
 
 /* رسم الشخص وفروعه */
-function renderFamily(person,path=new Set(),isRoot=false){
-  if(!person)return '';
+function familyNode(p,level,path,visited,root=false){
+ let key=String(p.id);
+ if(path.has(key)||visited.has(key))return '';
+ visited.add(key);
 
-  let id=String(person.id);
+ let next=new Set(path);
+ next.add(key);
 
-  if(path.has(id))return '';
+ /* الرجل: كل زوجة لها فرع وأبناء مرتبطون بها */
+ if(p.gender!=='أنثى'){
+  let wives=(p.spouses||[]).map(get).filter(Boolean);
+  let validWives=wives.filter(w=>w.gender==='أنثى');
 
-  let nextPath=new Set(path);
-  nextPath.add(id);
-
-  /* الرجل */
-  if(person.gender==='ذكر'){
-    let wives=getWives(person);
-
-    if(wives.length){
-      let units=wives.map(wife=>
-        renderHousehold(person,wife,nextPath,isRoot)
-      );
-
-      /* الأبناء الذين لا نعرف أمهاتهم */
-      let unknownChildren=getChildren(person,null);
-
-      if(unknownChildren.length){
-        units.push(renderHousehold(person,null,nextPath,isRoot));
-      }
-
-      return `
-        <div class="family person-family">
-          <div class="marriage-groups">
-            ${units.join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    return renderHousehold(person,null,nextPath,isRoot);
+  if(validWives.length){
+   return validWives.map(w=>
+    coupleUnit(p,w,level,next,visited,root)
+   ).join('');
   }
+  return coupleUnit(p,null,level,next,visited,root);
+ }
 
-  /* المرأة المتزوجة */
-  let husband=getHusband(person);
+ /* المرأة تظهر كفرد إذا لم يكن لها زوج معروف */
+ let husband=(p.spouses||[]).map(get).find(x=>x&&x.gender==='ذكر');
+ if(husband)return '';
 
-  if(husband){
-    return renderHousehold(husband,person,nextPath,isRoot);
-  }
+ let children=people.filter(c=>String(c.mother)===key && !c.father);
+ let childHtml=children.map(c=>familyNode(c,level+1,next,visited,false)).join('');
 
-  /* المرأة التي لا يوجد لها زوج مسجل */
-  let children=people.filter(child=>
-    String(child.mother)===id&&!child.father
-  );
-
-  let childHtml=children.map(child=>
-    renderFamily(child,nextPath,false)
-  ).join('');
-
-  return `
-    <div class="family ${isRoot?'first-family':''}">
-      ${personCard(person,isRoot?'root':'female')}
-      ${childHtml?`
-        <div class="children ${children.length>1?'has-many':'single'}">
-          ${childHtml}
-        </div>
-      `:''}
-    </div>
-  `;
+ return `<div class="family ${root?'first-family':''}">
+  ${personCard(p,root?'root':'female')}
+  ${children.length?`<div class="children ${children.length===1?'single':'has-many'}">${childHtml}</div>`:''}
+ </div>`
 }
 
-/* جذور الشجرة */
 function renderTree(){
-  let tree=document.getElementById('tree');
+ let roots=people.filter(p=>!p.father||!get(p.father));
+ let visited=new Set();
+ let html=roots.map(p=>familyNode(p,1,new Set(),visited,true)).join('');
 
-  /* إعادة ضبط سجل البطاقات عند كل رسم */
-  renderedCards=new Set();
+ let leftovers=people.filter(p=>!visited.has(String(p.id)) && !(p.gender==='أنثى'&&(p.spouses||[]).some(id=>get(id)?.gender==='ذكر')));
+ html+=leftovers.map(p=>familyNode(p,1,new Set(),visited,true)).join('');
 
-  let roots=people.filter(p=>{
-    if(p.father&&get(p.father))return false;
-    if(p.gender==='أنثى'&&getHusband(p))return false;
-    return true;
-  });
+ document.getElementById('tree').innerHTML=
+ html||'<div class="empty">الشجرة فارغة. أضف الجد الأعلى أولاً.</div>';
 
-  let html=roots.map(person=>
-    renderFamily(person,new Set(),true)
-  ).join('');
-
-  tree.innerHTML=html||
-    '<div class="empty">الشجرة فارغة. أضف الجد المؤسس أولاً.</div>';
-
-  requestAnimationFrame(()=>{
-    fixConnectorLines();
-    applyTransform();
-  });
+ applyTransform()
 }
 
-/* حساب الخط الأفقي بين الأبناء */
-function fixConnectorLines(){
-  document.querySelectorAll('.children.has-many').forEach(container=>{
-    let children=[...container.children]
-      .filter(el=>el.classList.contains('family'));
-
-    if(children.length<2)return;
-
-    let rect=container.getBoundingClientRect();
-    let factor=scale||1;
-
-    let centers=children.map(el=>{
-      let r=el.getBoundingClientRect();
-      return (r.left+r.width/2-rect.left)/factor;
-    });
-
-    let left=Math.min(...centers);
-    let right=Math.max(...centers);
-
-    container.style.setProperty('--line-left',left+'px');
-    container.style.setProperty('--line-width',(right-left)+'px');
-  });
-}
-
-/* سجل الأفراد */
 function renderPeople(){
-  let q=document.getElementById('search').value.trim().toLowerCase();
+ let q=document.getElementById('search').value.trim().toLowerCase();
+ let list=people.filter(p=>(p.name+' '+(p.branch||'')).toLowerCase().includes(q));
 
-  let list=people.filter(p=>
-    (p.name+' '+(p.branch||'')).toLowerCase().includes(q)
-  );
-
-  document.getElementById('peopleList').innerHTML=list.length
-    ?list.map(p=>{
-      let f=get(p.father),m=get(p.mother);
-      let spouses=(p.spouses||[]).map(get).filter(Boolean);
-
-      return `
-        <div class="member">
-          <div class="avatar">${p.gender==='أنثى'?'♙':'♟'}</div>
-          <div class="member-info">
-            <b>${safe(p.name)}</b>
-            <small>
-              الأب: ${safe(f?.name||'غير محدد')}<br>
-              الأم: ${safe(m?.name||'غير محددة')}<br>
-              الزوج/الزوجة: ${spouses.map(s=>safe(s.name)).join('، ')||'غير محدد'}
-            </small>
-          </div>
-          <div class="member-actions">
-            <button class="icon" onclick="addChild('${safe(p.id)}')">＋</button>
-            <button class="icon" onclick="openForm('${safe(p.id)}')">✎</button>
-            <button class="icon" onclick="deletePerson('${safe(p.id)}')">×</button>
-          </div>
-        </div>
-      `;
-    }).join('')
-    :'<div class="empty">لا توجد أسماء مطابقة.</div>';
+ document.getElementById('peopleList').innerHTML=list.length?list.map(p=>{
+  let f=get(p.father),m=get(p.mother);
+  let spouses=(p.spouses||[]).map(get).filter(Boolean);
+  return `<div class="member">
+   <div class="avatar">${p.gender==='أنثى'?'♙':'♟'}</div>
+   <div class="member-info"><b>${safe(p.name)}</b>
+   <small>الأب: ${safe(f?.name||'غير محدد')}<br>
+   الأم: ${safe(m?.name||'غير محددة')}<br>
+   الزوج/الزوجة: ${spouses.map(s=>safe(s.name)).join('، ')||'غير محدد'}</small></div>
+   <div class="member-actions">
+    <button class="icon" onclick="addChild('${safe(p.id)}')">＋</button>
+    <button class="icon" onclick="openForm('${safe(p.id)}')">✎</button>
+    <button class="icon" onclick="deletePerson('${safe(p.id)}')">×</button>
+   </div>
+  </div>`
+ }).join(''):'<div class="empty">لا توجد أسماء.</div>'
 }
 
-/* الإحصائيات */
 function render(){
-  document.getElementById('total').textContent=people.length;
-
-  let gens=people.length
-    ?Math.max(...people.map(p=>generation(p)))
-    :0;
-
-  document.getElementById('gens').textContent=gens;
-
-  let marriages=new Set();
-
-  people.forEach(p=>{
-    (p.spouses||[]).forEach(id=>{
-      marriages.add([String(p.id),String(id)].sort().join('|'));
-    });
-  });
-
-  document.getElementById('marriages').textContent=marriages.size;
-
-  renderTree();
-  renderPeople();
+ document.getElementById('total').textContent=people.length;
+ document.getElementById('gens').textContent=people.length?Math.max(...people.map(p=>generation(p))):0;
+ document.getElementById('marriages').textContent=people.reduce((n,p)=>n+(p.spouses||[]).length,0)/2;
+ renderTree();renderPeople()
 }
 
-/* حساب الأجيال */
-function generation(p,seen=new Set()){
-  let id=String(p.id);
-
-  if(seen.has(id))return 1;
-
-  seen.add(id);
-
-  let f=get(p.father);
-
-  return f?generation(f,seen)+1:1;
-}
-
-/* التكبير والتحريك */
+/* التكبير والتصغير والتحريك */
 function applyTransform(){
-  document.getElementById('stage').style.transform=
-    `translate(${tx}px,${ty}px) scale(${scale})`;
-
-  document.getElementById('zoomLabel').textContent=
-    Math.round(scale*100)+'%';
+ document.getElementById('stage').style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
+ document.getElementById('zoomLabel').textContent=Math.round(scale*100)+'%'
 }
-
-function zoomBy(amount){
-  scale=Math.max(.2,Math.min(2.5,scale+amount));
-  applyTransform();
-  requestAnimationFrame(fixConnectorLines);
-}
-
-function resetView(){
-  scale=1;
-  tx=20;
-  ty=20;
-  applyTransform();
-  requestAnimationFrame(fixConnectorLines);
-}
-
+function zoomBy(n){scale=Math.max(.2,Math.min(2.5,scale+n));applyTransform()}
+function resetView(){scale=1;tx=20;ty=20;applyTransform()}
 function fitTree(){
-  let vp=document.getElementById('viewport');
-  let tree=document.getElementById('tree');
-
-  if(!tree.children.length)return;
-
-  let w=tree.scrollWidth+140;
-  let h=tree.scrollHeight+140;
-
-  scale=Math.max(.2,Math.min(1.2,
-    Math.min(
-      (vp.clientWidth-30)/w,
-      (vp.clientHeight-30)/h
-    )
-  ));
-
-  tx=(vp.clientWidth-w*scale)/2+70*scale;
-  ty=20;
-
-  applyTransform();
-  requestAnimationFrame(fixConnectorLines);
+ let vp=document.getElementById('viewport'),tree=document.getElementById('tree');
+ if(!tree.children.length)return;
+ let w=tree.scrollWidth+100,h=tree.scrollHeight+100;
+ scale=Math.max(.2,Math.min(1.2,Math.min((vp.clientWidth-30)/w,(vp.clientHeight-30)/h)));
+ tx=(vp.clientWidth-w*scale)/2+35*scale;ty=20;applyTransform()
 }
 
-/* السحب بالماوس واللمس */
 (function(){
-  let vp=document.getElementById('viewport');
-
-  vp.addEventListener('pointerdown',e=>{
-    if(e.target.closest('button'))return;
-
-    drag={
-      x:e.clientX-tx,
-      y:e.clientY-ty
-    };
-
-    vp.setPointerCapture(e.pointerId);
-  });
-
-  vp.addEventListener('pointermove',e=>{
-    if(!drag)return;
-
-    tx=e.clientX-drag.x;
-    ty=e.clientY-drag.y;
-
-    applyTransform();
-  });
-
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>
-    vp.addEventListener(ev,()=>drag=null)
-  );
+ let vp=document.getElementById('viewport');
+ vp.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  drag={x:e.clientX-tx,y:e.clientY-ty};
+  vp.setPointerCapture(e.pointerId)
+ });
+ vp.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  tx=e.clientX-drag.x;ty=e.clientY-drag.y;applyTransform()
+ });
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>
+  vp.addEventListener(ev,()=>drag=null)
+ )
 })();
 
-/* النسخ الاحتياطي */
 function backup(){
-  let blob=new Blob([
-    JSON.stringify({family:'الفريجي الحمد',people},null,2)
-  ],{type:'application/json'});
-
-  let a=document.createElement('a');
-  let url=URL.createObjectURL(blob);
-
-  a.href=url;
-  a.download='family-backup.json';
-  a.click();
-
-  URL.revokeObjectURL(url);
-  notify('تم تنزيل النسخة الاحتياطية');
+ let blob=new Blob([JSON.stringify({family:'الفريجي الحمد',people},null,2)],{type:'application/json'});
+ let a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download='family-backup.json';a.click();
+ URL.revokeObjectURL(url);notify('تم تنزيل النسخة الاحتياطية')
 }
-
 function restore(file){
-  if(!file)return;
-
-  let reader=new FileReader();
-
-  reader.onload=()=>{
-    try{
-      let data=JSON.parse(reader.result);
-
-      if(!Array.isArray(data.people))throw new Error('invalid');
-
-      if(!confirm('استبدال البيانات الحالية؟'))return;
-
-      people=data.people.map(p=>({
-        ...p,
-        spouses:p.spouses||p.spouseIds||[],
-        defaultSpouseId:p.defaultSpouseId||''
-      }));
-
-      save();
-      notify('تم استيراد البيانات');
-    }catch{
-      notify('ملف غير صالح');
-    }
-  };
-
-  reader.readAsText(file);
+ if(!file)return;
+ let r=new FileReader();
+ r.onload=()=>{
+  try{
+   let d=JSON.parse(r.result);
+   if(!Array.isArray(d.people))throw 0;
+   if(!confirm('استبدال البيانات الحالية؟'))return;
+   people=d.people.map(p=>({...p,spouses:p.spouses||p.spouseIds||[]}));
+   save();notify('تم استيراد البيانات')
+  }catch{notify('ملف غير صالح')}
+ };
+ r.readAsText(file)
 }
-
 function wipe(){
-  if(!confirm('هل تريد حذف جميع البيانات؟'))return;
-
-  people=[];
-  save();
-  notify('تم مسح البيانات');
+ if(!confirm('هل تريد حذف جميع البيانات؟'))return;
+ people=[];save();notify('تم مسح البيانات')
 }
 
-/* التشغيل */
 render();
-setTimeout(fitTree,300);
-
-window.addEventListener('resize',()=>{
-  requestAnimationFrame(fixConnectorLines);
-});
+setTimeout(fitTree,200);
 </script>
+</body>
+</html>
